@@ -252,3 +252,41 @@ switched off via `Portal Enabled`.
 Data is cached for 30 seconds, so a Notion edit appears on the portal within about a minute.
 `Portal Password` and `Portal Enabled` are checked fresh on every login, so those take effect
 immediately.
+
+
+## Portal Items (Decisions and Updates tabs)
+
+One row per thing the couple must decide or should know. Replaces WhatsApp block messages.
+
+| Property | Type | Client-facing? | Notes |
+|---|---|---|---|
+| `Title` | title | Yes | e.g. "Choose your florist" |
+| `Couple` | relation → Client Database | Filter | The portal shows a row only to this couple |
+| `Type` | select | Routing | `Decision` → Decisions tab (couple answers). `Update` → Updates tab (read only) |
+| `Category` | select | Yes | Same list as the Wedding Checklist. Drives the Updates filter chips |
+| `Status` | status | Filter | Only `Live` and `Answered` appear. `Draft`, `Waiting for check` and `Closed` never leave Notion. Set `Closed` to freeze an answer |
+| `Summary` | text | Yes | Two or three sentences. No em dashes. Prices as 50,000 yen |
+| `Their question` | text | Yes | Updates only. Shown as "You asked" |
+| `Our recommendation` | text | Yes | Decisions only, optional |
+| `Decide by` | date | Yes | Decisions only. Sorted soonest first; blank sorts last |
+| `Options` | relation → Portal Options | Yes | The choices. The portal loads options only through this relation |
+| `Attachments` | files | Yes | Served through a signed, expiring link behind the password |
+| `Couple's choice` | relation → Portal Options | Written by portal | Do not edit by hand |
+| `Couple's comment` | text | Written by portal | Do not edit by hand |
+| `Responded on` | date | Written by portal | Japan date of the latest answer |
+| `Checklist item`, `Related task`, `Nudge sent`, `Created` | | **Not rendered.** Internal |
+
+## Portal Options
+
+One row per option on a Decision. `Decision` must point at exactly one Portal Item; an option whose `Decision` does not match the item that lists it is skipped.
+
+| Property | Type | Client-facing? | Notes |
+|---|---|---|---|
+| `Option name` | title | Yes | |
+| `Price` | number | Yes | Yen, number only. Rendered "50,000 yen"; blank when empty |
+| `What's included` | text | Yes | |
+| `Notes` | text | Yes | Pros, things to consider |
+| `Link` | url | Yes | "View details" link |
+| `Images` | files | Yes | Shown as thumbnails, served through a signed, expiring link |
+| `Availability` | text | Yes | e.g. "Holding until 31 Oct" |
+| `Sort order` | number | Order | Lower first, then by name |

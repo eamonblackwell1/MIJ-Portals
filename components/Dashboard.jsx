@@ -5,6 +5,7 @@ import OverviewTab from "@/components/tabs/OverviewTab";
 import DaysTab from "@/components/tabs/DaysTab";
 import DecisionsTab from "@/components/tabs/DecisionsTab";
 import ProgressTab from "@/components/tabs/ProgressTab";
+import UpdatesTab from "@/components/tabs/UpdatesTab";
 import ChecklistTab from "@/components/tabs/ChecklistTab";
 import BudgetTab from "@/components/tabs/BudgetTab";
 import DocumentsTab from "@/components/tabs/DocumentsTab";
@@ -14,6 +15,7 @@ const ALL_TABS = [
   { key: "days", label: "Day by Day" },
   { key: "decisions", label: "Decisions" },
   { key: "progress", label: "Tasks" },
+  { key: "updates", label: "Updates" },
   { key: "checklist", label: "Master Plan" },
   { key: "budget", label: "Budget" },
   { key: "documents", label: "Documents" },
@@ -41,7 +43,11 @@ export default function Dashboard({ data }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const waitingCount = (data.decisions || []).filter(d => d.status === "active").length;
+  // Badges: open decisions on Decisions, urgent couple-owned tasks on Tasks.
+  const badges = {
+    decisions: (data.decisions || []).filter(d => d.status === "live").length,
+    progress: (data.clientTasks || []).filter(d => d.status === "active").length,
+  };
 
   const signOut = async () => {
     await fetch("/api/auth", { method: "DELETE" });
@@ -78,9 +84,9 @@ export default function Dashboard({ data }) {
                 padding: "12px 20px", cursor: "pointer", transition: "all 0.2s", position: "relative", whiteSpace: "nowrap",
               }}>
                 {t.label}
-                {t.key === "decisions" && waitingCount > 0 && (
+                {badges[t.key] > 0 && (
                   <span style={{ position: "absolute", top: 4, right: 4, background: "#722F37", color: "#fff", fontSize: 9, fontWeight: 700, width: 16, height: 16, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    {waitingCount}
+                    {badges[t.key]}
                   </span>
                 )}
               </button>
@@ -95,6 +101,7 @@ export default function Dashboard({ data }) {
         {tab === "days"      && <DaysTab      data={data} />}
         {tab === "decisions" && <DecisionsTab data={data} />}
         {tab === "progress"  && <ProgressTab  data={data} />}
+        {tab === "updates"   && <UpdatesTab   data={data} />}
         {tab === "checklist" && <ChecklistTab data={data} />}
         {tab === "budget"    && <BudgetTab    data={data} />}
         {tab === "documents" && <DocumentsTab data={data} />}

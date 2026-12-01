@@ -2,7 +2,17 @@
 import { SectionLabel, AccentLine, PriorityBadge, StatusDot } from "@/components/shared";
 
 export default function OverviewTab({ data, setTab }) {
-  const activeDecisions = data.decisions.filter(d => d.status === "active");
+  // Live decisions (Portal Items) first, then the couple's own urgent tasks.
+  const needs = [
+    ...(data.decisions || []).filter(d => d.status === "live").map(d => ({
+      id: d.id, tab: "decisions", kind: "Decision", title: d.title, description: d.summary,
+      deadline: d.decideByLabel, overdue: false, priority: "high",
+    })),
+    ...(data.clientTasks || []).filter(d => d.status === "active").map(d => ({
+      id: d.id, tab: "progress", kind: null, title: d.title, description: d.description,
+      deadline: d.deadline, overdue: d.overdue, priority: d.priority,
+    })),
+  ];
   const milestones = data.milestones || [];
 
   return (
@@ -46,22 +56,24 @@ export default function OverviewTab({ data, setTab }) {
       </div>
 
       {/* Needs Input */}
-      {activeDecisions.length > 0 && (
+      {needs.length > 0 && (
         <div style={{ marginBottom: 56 }}>
           <SectionLabel>Needs Your Input</SectionLabel>
           <AccentLine />
           <div style={{ display: "grid", gap: 14 }}>
-            {activeDecisions.slice(0, 4).map(d => (
+            {needs.slice(0, 4).map(d => (
               <div
                 key={d.id}
-                onClick={() => setTab("decisions")}
+                onClick={() => setTab(d.tab)}
                 style={{ border: "1px solid rgba(114,47,55,0.12)", padding: "22px 26px", cursor: "pointer", transition: "all 0.2s", background: "rgba(114,47,55,0.015)" }}
                 onMouseEnter={e => { e.currentTarget.style.borderColor = "#722F37"; e.currentTarget.style.transform = "translateY(-1px)"; }}
                 onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(114,47,55,0.12)"; e.currentTarget.style.transform = "none"; }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
                   <div>
-                    <PriorityBadge priority={d.priority} />
+                    {d.kind
+                      ? <span style={{ display: "inline-block", fontSize: 10, letterSpacing: 2, textTransform: "uppercase", fontFamily: "'Sen',sans-serif", background: "rgba(114,47,55,0.1)", color: "#722F37", padding: "4px 10px", fontWeight: 600 }}>{d.kind}</span>
+                      : <PriorityBadge priority={d.priority} />}
                     <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 21, fontWeight: 400, margin: "8px 0 4px" }}>{d.title}</h3>
                     {d.description && <p style={{ fontSize: 13, color: "#666", margin: 0, lineHeight: 1.7 }}>{d.description}</p>}
                   </div>
@@ -69,9 +81,9 @@ export default function OverviewTab({ data, setTab }) {
                 </div>
               </div>
             ))}
-            {activeDecisions.length > 4 && (
-              <button onClick={() => setTab("decisions")} style={{ fontFamily: "'Sen',sans-serif", fontSize: 13, color: "#722F37", background: "none", border: "none", cursor: "pointer", padding: 8, textAlign: "center" }}>
-                View all {activeDecisions.length} items
+            {needs.length > 4 && (
+              <button onClick={() => setTab(needs[4].tab)} style={{ fontFamily: "'Sen',sans-serif", fontSize: 13, color: "#722F37", background: "none", border: "none", cursor: "pointer", padding: 8, textAlign: "center" }}>
+                View all {needs.length} items
               </button>
             )}
           </div>
