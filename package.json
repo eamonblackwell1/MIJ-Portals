@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "notion:dump": "node scripts/notion-dump.mjs"
+    "notion:dump": "node scripts/notion-dump.mjs",
+    "test": "node --no-warnings scripts/test-file-route.mjs"
   },
   "dependencies": {
     "@notionhq/client": "^5.25.2",
